@@ -85,6 +85,52 @@ branches. Data: on 1,251 of 1,800 blocks the warmup is cancelled, a
 median of 33 ms after exec ends (p90 141 ms). The cancel is the end of the block, not a separate event: the warmup was slower
 than exec, and the committer prefetch then walks each touched key again from depth 0 (upper levels from cache).
 
+## Residency gate and more prefetch workers (replays)
+
+Same window and diag binary. `rp_gate`: `FILES_BLOCKING_ASYNC_IO=true` (cold `.kv` pages that are not in the page cache are
+read with a blocking io_uring read, which releases the P; 32 rings). `rp_gate_w64`: the same plus `TRIE_BAL_WARMUPERS=64`
+(BAL trie warmup and committer prefetch). All runs rc 0, 0 root errors, oom_kill 0, precheck_after OK, no io_uring disable line.
+
+| run | worst (25,406,648) | p99 | p50 | > 500 ms | > 1 s |
+|---|---|---|---|---|---|
+| rp_diag (faults) | 3,145 ms | 1,550 ms | 155 ms | 251 | 44 |
+| rp_gate | 2,995 ms | 1,583 ms | 147 ms | 234 | 45 |
+| rp_gate_w64 | 2,482 ms | 1,351 ms | 150 ms | 202 | 33 |
+
+Blocks above 1 s in rp_diag (44 blocks), p50:
+
+| | rp_diag | rp_gate | rp_gate_w64 |
+|---|---|---|---|
+| block time | 1,408 ms | 1,388 ms | 1,207 ms |
+| exec | 830 ms | 135 ms | 1,034 ms |
+| exec end -> compute | 302 ms | 728 ms | 2 ms |
+| prefetch wait | 170 ms | 508 ms | 70 ms |
+| found cold reads | 562 | 554 | 566 |
+| time per found cold read | 35.5 ms | 35.8 ms | 64.2 ms |
+
+- The gate confirms the page-fault / P hypothesis: exec on slow blocks drops from 830 to 135 ms. The block time does not change:
+  the same HDD reads now happen after exec.
+- 64 workers give 15–20 % on the worst blocks (> 1 s: 45 -> 33). The reads finish before exec ends, but exec grows again
+  (1,034 ms; cause not known).
+- Both runs make the same 135.5k reads on sda (4 KB, no merges). About 90 % of the found cold probes go to the disk.
+
+sda (HGST HUS726060AL, 7,200 rpm, mq-deadline, NCQ 32), 1 s iostat samples by queue depth:
+
+| queue depth | rp_gate r/s | rp_gate r_await | rp_gate_w64 r/s | rp_gate_w64 r_await |
+|---|---|---|---|---|
+| 4–8 | 144–190 | 34–36 ms | 139 | 43 ms |
+| 12–16 | 325–413 | 36–39 ms | 263 | 53 ms |
+| 20–24 | – | – | 393 | 55 ms |
+| 28–32 | – | – | 521 | 57 ms |
+| 32–36 | – | – | 549 | 64 ms |
+
+The disk reorders the queued reads (r/s grows with depth), and it flattens at ~520–550 r/s from depth 28. The wait per read
+is mostly queue time (depth / r/s). A worst block needs ~1,200 HDD reads, so ~2.2 s at best on this disk: more speed needs
+fewer HDD reads (read each path once; deep levels of hot storage tries on SSD; a layout that keeps a block's paths close).
+
+Files: `rp_gate_vs_diag.txt`, `rp_gate_w64_vs_gate.txt`, `rp_gate_blocks.csv`, `rp_gate_w64_blocks.csv`, `rp_gate_iostat.txt`,
+`rp_gate_w64_iostat.txt`.
+
 ## Tail shares (10,000-block runs)
 
 | run | > 500 ms | > 1 s | > 2 s |
