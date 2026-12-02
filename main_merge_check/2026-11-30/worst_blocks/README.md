@@ -131,6 +131,38 @@ fewer HDD reads (read each path once; deep levels of hot storage tries on SSD; a
 Files: `rp_gate_vs_diag.txt`, `rp_gate_w64_vs_gate.txt`, `rp_gate_blocks.csv`, `rp_gate_w64_blocks.csv`, `rp_gate_iostat.txt`,
 `rp_gate_w64_iostat.txt`.
 
+## Locking hot cold pages, and preloading XEN (10,000-block runs)
+
+All runs: 6mo M=128 at W, blocks 25,400,001..25,410,000, `FILES_BLOCKING_ASYNC_IO=true TRIE_BAL_WARMUPERS=64`.
+rc 0, 0 root errors, oom_kill 0. precheck_after FAIL on all of them: the 9216-9248 merge had no accessor yet at stop
+(the stage 17.1 10k run had the same).
+
+![slowest blocks per run](preload_tail.png)
+
+| run | p99 | > 500 ms | > 1 s | worst |
+|---|---|---|---|---|
+| long_m128_nokv (stage 17.1: page faults, 16 workers) | 1,022 ms | 682 | 106 | 3,071 ms |
+| long_gate_w64 (gate + 64 workers) | 883 ms | 532 | 58 | 2,466 ms |
+| long_hot2gb (+ 2 GB of the most visited cold pages mlocked) | 855 ms | 520 | 64 | 2,510 ms |
+| long_prexen2g (+ 2 GB of XEN storage branches preloaded) | 680 ms | 303 | 14 | 8,282 ms (1,687 ms without the first 50 blocks) |
+
+- **Most visited pages** (`TV2_HOT_PAGES_MB=2048`): 450k pages (1.75 GB) touched in 10k blocks, so the budget did not fill;
+  71 % of them were read once. Reads of a page locked before: 3.5 % (5.7 % in the last 10 minutes). No gain.
+  Owners of the pages: XEN storage 37 %, account trie 28 % (depth 7), USDT 3 %, USDC, Permit2, WETH ~1 % each
+  (`long_hot2gb_owners.txt`). The first version of the recorder held its mutex while it sorted and dumped all pages, so cold reads
+  stalled (`long_hot2g_vs_gate_w64.txt`); `long_hot2gb` is the fixed version. Single-page mlocks split the mmap: 830k VMAs.
+- **XEN preload** (`TV2_PRELOAD_MB=2048`, XEN): at start, find XEN's odd-length storage key range in `0-8192.kv`
+  (depths 7, 5, ...; ~4.7 GB, keys hashed so reads are spread evenly), read the first 2 GB sequentially (10.7 s) and mlock it as one
+  range. 14 % of all reads of `0-8192.kv` fall in that range (about half of the XEN depth-7 reads). The 15 slowest blocks are
+  27–36 % faster than with gate + 64 workers; blocks above 1 s drop from 58 to 14.
+  Block 25,400,002 took 8.3 s: it ran while the preload read held the HDD. The preload must end before execution starts, or read
+  at low priority.
+- Next: promote XEN storage (and the next hot contracts) to SSD instead of locking it in memory.
+
+Files: `long_gate_w64_vs_m128.txt`, `long_hot2g_vs_gate_w64.txt`, `long_hot2gb_vs_gate_w64.txt`, `long_hot2gb_owners.txt`,
+`long_prexen2g_vs_gate_w64.txt`. Chart: `tv2_preload_tail_chart.py`. Code: local commits ec5790d4a0, e167de9f92, 3e2c0e3c5d
+(not pushed).
+
 ## Tail shares (10,000-block runs)
 
 | run | > 500 ms | > 1 s | > 2 s |

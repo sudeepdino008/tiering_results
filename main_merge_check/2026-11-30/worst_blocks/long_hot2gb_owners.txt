@@ -1,0 +1,59 @@
+ALL                                          pages=  449867 locked=  449540 visits=   602480 lockedVisits=   602002 visits%=100.0 lockedPages%=100.0
+account trie                                 pages=  110713 locked=  110609 visits=   168052 lockedVisits=   167892 visits%= 27.9 lockedPages%= 24.6
+storage 0x06450dEe7FD2Fb8E39061434BAbCFC05599a6Fb8 pages=  202328 locked=  202292 visits=   223289 lockedVisits=   223248 visits%= 37.1 lockedPages%= 45.0
+storage 0xdAC17F958D2ee523a2206206994597C13D831ec7 pages=   12165 locked=   12156 visits=    18435 lockedVisits=    18422 visits%=  3.1 lockedPages%=  2.7
+storage 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 pages=    5794 locked=    5788 visits=     7517 lockedVisits=     7507 visits%=  1.2 lockedPages%=  1.3
+storage 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 pages=    5580 locked=    5578 visits=     8298 lockedVisits=     8295 visits%=  1.4 lockedPages%=  1.2
+storage 0x000000000022D473030F116dDEE9F6B43aC78BA3 pages=    5490 locked=    5485 visits=     7702 lockedVisits=     7695 visits%=  1.3 lockedPages%=  1.2
+storage 0xC36442b4a4522E871399CD717aBDD847Ab11FE88 pages=    4064 locked=    4054 visits=     5685 lockedVisits=     5672 visits%=  0.9 lockedPages%=  0.9
+storage 0x0000000000000068F116a894984e2DB1123eB395 pages=    2875 locked=    2869 visits=     4099 lockedVisits=     4089 visits%=  0.7 lockedPages%=  0.6
+storage 0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9 pages=    2860 locked=    2855 visits=     4777 lockedVisits=     4767 visits%=  0.8 lockedPages%=  0.6
+storage 0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32 pages=    2433 locked=    2431 visits=     3612 lockedVisits=     3608 visits%=  0.6 lockedPages%=  0.5
+storage 0x9008D19f58AAbD9eD0D60971565AA8510560ab41 pages=    2269 locked=    2263 visits=     3306 lockedVisits=     3298 visits%=  0.5 lockedPages%=  0.5
+depth acc06                                  pages=    4958 locked=    4957 visits=     7941 lockedVisits=     7937 visits%=  1.3 lockedPages%=  1.1
+depth acc07                                  pages=  102342 locked=  102242 visits=   154167 lockedVisits=   154016 visits%= 25.6 lockedPages%= 22.7
+depth acc08                                  pages=    3312 locked=    3309 visits=     5761 lockedVisits=     5756 visits%=  1.0 lockedPages%=  0.7
+depth acc09                                  pages=      90 locked=      90 visits=      166 lockedVisits=      166 visits%=  0.0 lockedPages%=  0.0
+depth acc10                                  pages=      11 locked=      11 visits=       17 lockedVisits=       17 visits%=  0.0 lockedPages%=  0.0
+depth sto00                                  pages=    1573 locked=    1570 visits=     4879 lockedVisits=     4874 visits%=  0.8 lockedPages%=  0.3
+depth sto01                                  pages=    2065 locked=    2062 visits=     4048 lockedVisits=     4043 visits%=  0.7 lockedPages%=  0.5
+depth sto02                                  pages=    7867 locked=    7860 visits=    13621 lockedVisits=    13609 visits%=  2.3 lockedPages%=  1.7
+depth sto03                                  pages=   22770 locked=   22737 visits=    36416 lockedVisits=    36367 visits%=  6.0 lockedPages%=  5.1
+depth sto04                                  pages=   35833 locked=   35775 visits=    55350 lockedVisits=    55264 visits%=  9.2 lockedPages%=  8.0
+depth sto05                                  pages=   41003 locked=   40940 visits=    58039 lockedVisits=    57950 visits%=  9.6 lockedPages%=  9.1
+depth sto06                                  pages=   40201 locked=   40181 visits=    54736 lockedVisits=    54704 visits%=  9.1 lockedPages%=  8.9
+depth sto07                                  pages=  170936 locked=  170902 visits=   188992 lockedVisits=   188955 visits%= 31.4 lockedPages%= 38.0
+depth sto08                                  pages=   16031 locked=   16029 visits=    17380 lockedVisits=    17377 visits%=  2.9 lockedPages%=  3.6
+depth sto09                                  pages=     804 locked=     804 visits=      891 lockedVisits=      891 visits%=  0.1 lockedPages%=  0.2
+depth sto10                                  pages=      70 locked=      70 visits=       75 lockedVisits=       75 visits%=  0.0 lockedPages%=  0.0
+depth sto11                                  pages=       1 locked=       1 visits=        1 lockedVisits=        1 visits%=  0.0 lockedPages%=  0.0
+file 0-8192.kv xen sto07                     pages=  163679 locked=  163648 visits=   180275 lockedVisits=   180242 visits%= 29.9 lockedPages%= 36.4
+file 0-8192.kv acc acc07                     pages=  100616 locked=  100519 visits=   150894 lockedVisits=   150749 visits%= 25.0 lockedPages%= 22.4
+file 0-8192.kv other sto05                   pages=   40236 locked=   40175 visits=    56720 lockedVisits=    56634 visits%=  9.4 lockedPages%=  8.9
+file 0-8192.kv other sto04                   pages=   35173 locked=   35116 visits=    54228 lockedVisits=    54143 visits%=  9.0 lockedPages%=  7.8
+file 0-8192.kv other sto06                   pages=   23962 locked=   23943 visits=    35911 lockedVisits=    35881 visits%=  6.0 lockedPages%=  5.3
+file 0-8192.kv other sto03                   pages=   22252 locked=   22220 visits=    35567 lockedVisits=    35519 visits%=  5.9 lockedPages%=  4.9
+file 0-8192.kv xen sto08                     pages=   15472 locked=   15470 visits=    16696 lockedVisits=    16693 visits%=  2.8 lockedPages%=  3.4
+file 0-8192.kv xen sto06                     pages=   14102 locked=   14101 visits=    15939 lockedVisits=    15937 visits%=  2.6 lockedPages%=  3.1
+file 0-8192.kv other sto02                   pages=    7632 locked=    7625 visits=    13234 lockedVisits=    13222 visits%=  2.2 lockedPages%=  1.7
+file 0-8192.kv acc acc06                     pages=    4721 locked=    4720 visits=     7490 lockedVisits=     7486 visits%=  1.2 lockedPages%=  1.0
+file 0-8192.kv acc acc08                     pages=    3216 locked=    3213 visits=     5554 lockedVisits=     5549 visits%=  0.9 lockedPages%=  0.7
+file 0-8192.kv other sto01                   pages=    1841 locked=    1839 visits=     3723 lockedVisits=     3720 visits%=  0.6 lockedPages%=  0.4
+file 0-8192.kv other sto00                   pages=     775 locked=     773 visits=     2852 lockedVisits=     2850 visits%=  0.5 lockedPages%=  0.2
+file 8198-8199.kv xen sto07                  pages=    2527 locked=    2527 visits=     2831 lockedVisits=     2831 visits%=  0.5 lockedPages%=  0.6
+file 8192-8196.kv xen sto07                  pages=    2093 locked=    2093 visits=     2408 lockedVisits=     2408 visits%=  0.4 lockedPages%=  0.5
+file 8196-8198.kv xen sto07                  pages=    1650 locked=    1648 visits=     1927 lockedVisits=     1924 visits%=  0.3 lockedPages%=  0.4
+file 0-8192.kv other sto07                   pages=     902 locked=     901 visits=     1371 lockedVisits=     1370 visits%=  0.2 lockedPages%=  0.2
+file 8192-8196.kv acc acc07                  pages=     686 locked=     685 visits=     1222 lockedVisits=     1220 visits%=  0.2 lockedPages%=  0.2
+file 8196-8198.kv acc acc07                  pages=     567 locked=     567 visits=     1087 lockedVisits=     1087 visits%=  0.2 lockedPages%=  0.1
+file 8198-8199.kv acc acc07                  pages=     473 locked=     471 visits=      964 lockedVisits=      960 visits%=  0.2 lockedPages%=  0.1
+file 0-8192.kv xen sto09                     pages=     759 locked=     759 visits=      841 lockedVisits=      841 visits%=  0.1 lockedPages%=  0.2
+file 8192-8196.kv xen sto06                  pages=     621 locked=     621 visits=      716 lockedVisits=      716 visits%=  0.1 lockedPages%=  0.1
+file 8198-8199.kv other sto00                pages=     281 locked=     281 visits=      709 lockedVisits=      709 visits%=  0.1 lockedPages%=  0.1
+file 8196-8198.kv other sto00                pages=     256 locked=     256 visits=      661 lockedVisits=      661 visits%=  0.1 lockedPages%=  0.1
+file 8192-8196.kv other sto00                pages=     261 locked=     260 visits=      657 lockedVisits=      654 visits%=  0.1 lockedPages%=  0.1
+file 8192-8196.kv other sto06                pages=     372 locked=     372 visits=      629 lockedVisits=      629 visits%=  0.1 lockedPages%=  0.1
+file 8196-8198.kv xen sto06                  pages=     475 locked=     475 visits=      560 lockedVisits=      560 visits%=  0.1 lockedPages%=  0.1
+file 8192-8196.kv other sto05                pages=     318 locked=     316 visits=      544 lockedVisits=      541 visits%=  0.1 lockedPages%=  0.1
+file 8192-8196.kv other sto04                pages=     264 locked=     263 visits=      437 lockedVisits=      436 visits%=  0.1 lockedPages%=  0.1
+file 8196-8198.kv other sto05                pages=     235 locked=     235 visits=      411 lockedVisits=      411 visits%=  0.1 lockedPages%=  0.1
