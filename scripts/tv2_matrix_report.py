@@ -220,20 +220,21 @@ def charts(mx, rows, running, n):
     from matplotlib.lines import Line2D
     done = {k: s for k, s in rows.items() if ok(s)}
 
-    def frontier(ax, key, label, high):
+    def frontier(ax, key, label, high, at=None):
         ax.set_facecolor(SURFACE)
-        pts = [(s['ssd_commit_gb'], s[key], L, M) for (L, M), s in done.items() if s.get(key) is not None and s.get('ssd_commit_gb')]
+        pts = [(s['ssd_commit_gb'], s[key], L, M) for (L, M), s in done.items() if s.get(key) is not None and s.get('ssd_commit_gb') and (at is None or ('@W2' in L) == (at == 'W2'))]
         front = pareto(pts, high)
         for x, y, L, M in pts:
             ax.scatter(x, y, s=(2 * M_RADIUS[M]) ** 2 * 0.55, color=L_COLOR[L], marker='D' if '@W2' in L else 'o', edgecolor=SURFACE, linewidth=2,
                        alpha=1 if (x, y, L, M) in front else 0.75, zorder=3)
         if len(front) > 1:
             ax.plot([p[0] for p in front], [p[1] for p in front], ls='--', color=INK2, lw=1, zorder=4)
-        if key in BASELINE:
+        if key in BASELINE and at != 'W2':
             ax.scatter(BASELINE['ssd_commit_gb'], BASELINE[key], marker='s', s=70, facecolor='none', edgecolor=INK2, zorder=3)
             ax.annotate(f'all-SSD baseline @{BASE_AT}: {BASELINE["ssd_commit_gb"]} GB SSD, {BASELINE["mgas_s_per_block"]} Mgas/s' + ('' if key == 'mgas_s_per_block' else f', {BASELINE[key]:g} {BASE_UNIT[key]}'), (BASELINE['ssd_commit_gb'], BASELINE[key]), xytext=(6, -12), textcoords='offset points', fontsize=8, color=INK2)
-        ax.axvline(BASELINE['ssd_commit_gb'], color=MUTED, lw=0.8, ls=':')
-        if W2_SSD_GB and any('@W2' in L for (L, M) in done):
+        if at != 'W2':
+            ax.axvline(BASELINE['ssd_commit_gb'], color=MUTED, lw=0.8, ls=':')
+        if W2_SSD_GB and at != 'W' and any('@W2' in L for (L, M) in done):
             ax.axvline(W2_SSD_GB, color=MUTED, lw=0.8, ls='-.')
             ax.annotate(f'all-SSD baseline @W2: {W2_SSD_GB} GB SSD (size only, no run)', (W2_SSD_GB, 1), xycoords=('data', 'axes fraction'), xytext=(4, -12),
                         textcoords='offset points', fontsize=8, color=INK2)
@@ -259,7 +260,18 @@ def charts(mx, rows, running, n):
     fig.suptitle(f'Lookback × SSD merge limit: SSD cost vs block processing time {sub}', y=1.08, color=INK, fontsize=12)
     save(fig, mx, 'frontier_bpt')
     plt.close(fig)
-    for name, key, label, high in FRONTIERS + [WORST] + BPT:
+    for at, suffix in (('W', ''), ('W2', '_w2')):
+        if not any(('@W2' in L) == (at == 'W2') for (L, M) in done):
+            continue
+        hs = [h for h in handles if (('@W2' in h.get_label()) == (at == 'W2')) or h.get_label().startswith('M=')]
+        for name, key, label, high in BPT:
+            fig, ax = plt.subplots(figsize=(11, 7), facecolor=SURFACE)
+            frontier(ax, key, label, high, at)
+            fig.legend(handles=hs, loc='lower center', bbox_to_anchor=(0.5, 0.89), ncol=len(hs), frameon=False, fontsize=9, columnspacing=1.2, handletextpad=0.3)
+            fig.suptitle(f'SSD cost vs {label.split(" (")[0]} at {at} {sub}', y=0.95, color=INK, fontsize=12)
+            save(fig, mx, f'frontier_{name}{suffix}')
+            plt.close(fig)
+    for name, key, label, high in FRONTIERS + [WORST]:
         fig, ax = plt.subplots(figsize=(11, 7), facecolor=SURFACE)
         frontier(ax, key, label, high)
         fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(0.5, 0.89), ncol=len(handles), frameon=False, fontsize=9, columnspacing=1.2, handletextpad=0.3)
@@ -361,6 +373,8 @@ def report(mx):
                      f'{fmtv(s.get("cold_merges"), 0)} | {fmtv(dur / 3600 if dur else None, 2)} | '
                      f'{s["rc"]} / {s.get("root_errors")} / {s.get("oom_kill")} / {fmtv(s.get("memory_peak_gb"))} |')
     concl = open(f'{mx}/conclusions.md').read() if os.path.exists(f'{mx}/conclusions.md') else ''
+    bpt_charts = chr(10).join(f'![frontier: block processing time {q} at {at}](frontier_bpt_{q}{sfx}.png){chr(10)}' for at, sfx in (('W', ''), ('W2', '_w2'))
+                              if os.path.exists(f'{mx}/frontier_bpt_p50{sfx}.png') for q in ('p50', 'p99', 'worst'))
     readme = f"""# Matrix run: lookback × SSD merge limit (stage 17)
 
 Updated {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}. {len([r for r in rows.values() if ok(r)])}/{len(order)} cells done{f', running {running[0]}/{running[1]}' if running else ''}.
@@ -393,11 +407,7 @@ is 25,400,000 − 1,944,000 = 23,456,000, inside that file, so nothing could go 
 
 ![frontier: commitment worst](frontier_worst.png)
 
-![frontier: block processing time p50](frontier_bpt_p50.png)
-
-![frontier: block processing time p99](frontier_bpt_p99.png)
-
-![frontier: block processing time worst](frontier_bpt_worst.png)
+{bpt_charts}
 
 ![trends](trends.png)
 

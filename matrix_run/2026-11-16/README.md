@@ -1,6 +1,6 @@
 # Matrix run: lookback × SSD merge limit (stage 17)
 
-Updated 2026-12-03T11:17:01Z. 23/23 cells done.
+Updated 2026-12-03T11:18:30Z. 23/23 cells done.
 
 Each cell: 10,000 chaintip blocks 25,400,001..25,410,000 from W = 25,400,000, demotion on, offline BALs, state cache on,
 `--tiering.cold-io-max-mbps=50`, erigon c604cf14, 64 GiB memory scope (page cache included), page caches dropped before the start.
@@ -49,11 +49,18 @@ Skipped: 1mo/32 and 1mo/128 (1mo is too slow), 9mo@W2/4 (not enough SSD space).
 
 ![frontier: commitment worst](frontier_worst.png)
 
-![frontier: block processing time p50](frontier_bpt_p50.png)
+![frontier: block processing time p50 at W](frontier_bpt_p50.png)
 
-![frontier: block processing time p99](frontier_bpt_p99.png)
+![frontier: block processing time p99 at W](frontier_bpt_p99.png)
 
-![frontier: block processing time worst](frontier_bpt_worst.png)
+![frontier: block processing time worst at W](frontier_bpt_worst.png)
+
+![frontier: block processing time p50 at W2](frontier_bpt_p50_w2.png)
+
+![frontier: block processing time p99 at W2](frontier_bpt_p99_w2.png)
+
+![frontier: block processing time worst at W2](frontier_bpt_worst_w2.png)
+
 
 ![trends](trends.png)
 
