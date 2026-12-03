@@ -159,6 +159,15 @@ rc 0, 0 root errors, oom_kill 0. precheck_after FAIL on all of them: the 9216-92
   at low priority.
 - Next: promote XEN storage (and the next hot contracts) to SSD instead of locking it in memory.
 
+### HDD-file reads per block (10,000 blocks)
+
+![block time vs HDD-file reads](bpt_vs_hdd_reads.png)
+
+Found reads in cold commitment files per block (they passed the SSD index; ~90 % go to the disk), gate + 64 workers:
+p50 35, p90 132, p99 387, max 1,469. Block time grows by 1.88 ms per read (r = 0.93). With the XEN preload the read count is the
+same (reads in the locked range are counted, but served from memory) and the slope drops to 1.36 ms per read.
+Per-block data: `long_gate_w64_blocks.csv`, `long_prexen2g_blocks.csv` (`cold_found`, `bpt_ms`); chart `tv2_bpt_vs_hdd_reads.py`.
+
 Files: `long_gate_w64_vs_m128.txt`, `long_hot2g_vs_gate_w64.txt`, `long_hot2gb_vs_gate_w64.txt`, `long_hot2gb_owners.txt`,
 `long_prexen2g_vs_gate_w64.txt`. Chart: `tv2_preload_tail_chart.py`. Code: local commits ec5790d4a0, e167de9f92, 3e2c0e3c5d
 (not pushed).
