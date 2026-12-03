@@ -36,9 +36,9 @@ FRONTIERS = [('mgas', 'mgas_s_per_block', 'Mgas/s per block (higher is better)',
              ('p50', 'commit_p50_ms', 'commitment p50 ms per block (lower is better)', False),
              ('p99', 'commit_p99_ms', 'commitment p99 ms per block (lower is better)', False)]
 WORST = ('worst', 'commit_worst_ms', 'commitment worst ms per block (lower is better)', False)
-BPT = [('bpt_p50', 'bpt_p50_ms', 'block time p50 ms (exec + commitment; lower is better)', False),
-       ('bpt_p99', 'bpt_p99_ms', 'block time p99 ms (exec + commitment; lower is better)', False),
-       ('bpt_worst', 'bpt_worst_ms', 'block time worst ms (exec + commitment; lower is better)', False)]
+BPT = [('bpt_p50', 'bpt_p50_ms', 'block processing time p50 ms (exec + commitment; lower is better)', False),
+       ('bpt_p99', 'bpt_p99_ms', 'block processing time p99 ms (exec + commitment; lower is better)', False),
+       ('bpt_worst', 'bpt_worst_ms', 'block processing time worst ms (exec + commitment; lower is better)', False)]
 COLS = ['order', 'L', 'W', 'lookback_blocks', 'M', 'mgas_s_per_block', 'mgas_s_p50', 'mgas_s_p5', 'mgas_s_p1', 'wall_mgas_s', 'commit_p50_ms', 'commit_p95_ms', 'commit_p99_ms',
         'bpt_p50_ms', 'bpt_p99_ms', 'bpt_worst_ms', 'ssd_commit_gb', 'hdd_commit_gb', 'hot_files', 'ssd_probes_per_block', 'hdd_probes_per_block', 'hdd_probe_share',
         'demotions', 'demoted_gb', 'cold_merges', 'duration_s', 'oom_kill', 'memory_peak_gb']
@@ -355,7 +355,7 @@ def report(mx):
             s = dict(rows[k], order=idx.get(k))
             w.writerow([s.get(c) for c in COLS + ['rc', 'root_errors']])
     charts(mx, rows, running, len(order))
-    table = ['| # | L | M | Mgas/s per block mean / p50 / p5 / p1 | wall Mgas/s | block p50 / p99 / worst ms | commit p50 / p95 / p99 ms | SSD GB | HDD GB | hot files | SSD / HDD probes per block | '
+    table = ['| # | L | M | Mgas/s per block mean / p50 / p5 / p1 | wall Mgas/s | block processing time p50 / p99 / worst ms | commit p50 / p95 / p99 ms | SSD GB | HDD GB | hot files | SSD / HDD probes per block | '
              'demotions (GB) | cold merges | duration h | rc / root err / OOM / peak GiB |', '|' + '---|' * 15]
     for o in order:
         k = (sk(o), int(o[3]))

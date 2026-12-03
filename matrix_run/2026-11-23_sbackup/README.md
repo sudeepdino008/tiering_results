@@ -1,6 +1,6 @@
 # Matrix run: lookback × SSD merge limit (stage 17)
 
-Updated 2026-12-03T11:18:52Z. 3/4 cells done, running 6mo/32.
+Updated 2026-12-03T11:20:26Z. 3/4 cells done, running 6mo/32.
 
 Each cell: 10,000 chaintip blocks 25,400,001..25,410,000 from W = 25,400,000, demotion on, offline BALs, state cache on,
 `--tiering.cold-io-max-mbps=50`, erigon c604cf14, 64 GiB memory scope (page cache included), page caches dropped before the start.
@@ -57,7 +57,7 @@ Same blocks, binary and flags as the 2026-11-16 W2 cells; only the HDD placement
 
 ## Cells (in run order, `order.txt`)
 
-| # | L | M | Mgas/s per block mean / p50 / p5 / p1 | wall Mgas/s | block p50 / p99 / worst ms | commit p50 / p95 / p99 ms | SSD GB | HDD GB | hot files | SSD / HDD probes per block | demotions (GB) | cold merges | duration h | rc / root err / OOM / peak GiB |
+| # | L | M | Mgas/s per block mean / p50 / p5 / p1 | wall Mgas/s | block processing time p50 / p99 / worst ms | commit p50 / p95 / p99 ms | SSD GB | HDD GB | hot files | SSD / HDD probes per block | demotions (GB) | cold merges | duration h | rc / root err / OOM / peak GiB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | [6mo@W2/32](cells/6mo_m32_w2/) | 32 | 126.1 / 121.1 / 50.8 / 30.9 | 67.7 | 238 / 940 / 1,890 | 110.9 / 294.2 / 610.4 | 258.5 | 261.6 | 36 | 5,248 / 419 | 0 (0) | 0 | 1.24 | 0 / 0 / 0 / 64.0 |
 | 2 | [6mo@W2/64](cells/6mo_m64_w2/) | 64 | 126.0 / 121.0 / 51.2 / 31.0 | 67.7 | 238 / 948 / 1,840 | 111.0 / 294.1 / 615.4 | 206.8 | 261.6 | 20 | 3,607 / 419 | 0 (0) | 0 | 1.24 | 0 / 0 / 0 / 64.0 |
