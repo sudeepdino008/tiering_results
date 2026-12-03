@@ -26,16 +26,21 @@ def mlab(m):
 
 M_RADIUS = {1: 5, 4: 6.5, 32: 8, 64: 9.5, 128: 11}
 INK, INK2, MUTED, GRID, SURFACE, CRIT = '#141412', '#52514e', '#898781', '#e1e0d9', '#fcfcfb', '#d03b3b'
-BASELINE = {'mgas_s_per_block': 277, 'commit_p50_ms': 22.4, 'commit_p95_ms': 73.4, 'commit_p99_ms': 135.6, 'commit_worst_ms': 392.6, 'ssd_commit_gb': 307, 'name': 'baseline_allssd_merged_6mo_w25400000_2026-10-23-3'}
-BASE_UNIT = {'mgas_s_per_block': 'Mgas/s', 'commit_p50_ms': 'ms p50', 'commit_p95_ms': 'ms p95', 'commit_p99_ms': 'ms p99', 'commit_worst_ms': 'ms worst'}
+BASELINE = {'mgas_s_per_block': 277, 'commit_p50_ms': 22.4, 'commit_p95_ms': 73.4, 'commit_p99_ms': 135.6, 'commit_worst_ms': 392.6,
+            'bpt_p50_ms': 99.0, 'bpt_p99_ms': 391.0, 'bpt_worst_ms': 1260.0, 'ssd_commit_gb': 307, 'name': 'baseline_allssd_merged_6mo_w25400000_2026-10-23-3'}
+BASE_UNIT = {'mgas_s_per_block': 'Mgas/s', 'commit_p50_ms': 'ms p50', 'commit_p95_ms': 'ms p95', 'commit_p99_ms': 'ms p99', 'commit_worst_ms': 'ms worst',
+             'bpt_p50_ms': 'ms p50', 'bpt_p99_ms': 'ms p99', 'bpt_worst_ms': 'ms worst'}
 BASE_AT = 'W'
 W2_SSD_GB = 380  # all-SSD commitment at W2 after default seg retire; size only, no run
 FRONTIERS = [('mgas', 'mgas_s_per_block', 'Mgas/s per block (higher is better)', True),
              ('p50', 'commit_p50_ms', 'commitment p50 ms per block (lower is better)', False),
              ('p99', 'commit_p99_ms', 'commitment p99 ms per block (lower is better)', False)]
 WORST = ('worst', 'commit_worst_ms', 'commitment worst ms per block (lower is better)', False)
+BPT = [('bpt_p50', 'bpt_p50_ms', 'block time p50 ms (exec + commitment; lower is better)', False),
+       ('bpt_p99', 'bpt_p99_ms', 'block time p99 ms (exec + commitment; lower is better)', False),
+       ('bpt_worst', 'bpt_worst_ms', 'block time worst ms (exec + commitment; lower is better)', False)]
 COLS = ['order', 'L', 'W', 'lookback_blocks', 'M', 'mgas_s_per_block', 'mgas_s_p50', 'mgas_s_p5', 'mgas_s_p1', 'wall_mgas_s', 'commit_p50_ms', 'commit_p95_ms', 'commit_p99_ms',
-        'ssd_commit_gb', 'hdd_commit_gb', 'hot_files', 'ssd_probes_per_block', 'hdd_probes_per_block', 'hdd_probe_share',
+        'bpt_p50_ms', 'bpt_p99_ms', 'bpt_worst_ms', 'ssd_commit_gb', 'hdd_commit_gb', 'hot_files', 'ssd_probes_per_block', 'hdd_probes_per_block', 'hdd_probe_share',
         'demotions', 'demoted_gb', 'cold_merges', 'duration_s', 'oom_kill', 'memory_peak_gb']
 GEOMETRY = """| L | boundary block / step | cold set on HDD (besides 0-8192) | HDD GB | hot steps on SSD | 1-step hot GB |
 |---|---|---|---|---|---|
@@ -134,12 +139,22 @@ def worst_commit_ms(cell):
     return None if m is None else round(float(m[1].replace(',', '')) * (1000 if m[2] == 's' else 1), 1)
 
 
+def block_time_ms(cell):
+    t = open(f'{cell}/metrics.md').read() if os.path.exists(f'{cell}/metrics.md') else ''
+    ms = lambda m: None if m is None else round(float(m[1].replace(',', '')) * (1000 if m[2] == 's' else 1), 1)
+    q = re.search(r'\| exec time per block \(exec \+ commitment\) p50 / p90 / p95 / p99 \| ([\d.,]+) (ms|s) / [\d.,]+ (?:ms|s) / [\d.,]+ (?:ms|s) / ([\d.,]+) (ms|s) \|', t)
+    w = re.search(r'\| exec time per block \(exec \+ commitment\) worst \| ([\d.,]+) (ms|s) \|', t)
+    return {'bpt_p50_ms': ms(q and (q[0], q[1], q[2])), 'bpt_p99_ms': ms(q and (q[0], q[3], q[4])), 'bpt_worst_ms': ms(w)}
+
+
 def load(mx):
     order = [l.split() for l in open(f'{mx}/order.txt') if l[0].isdigit()]
     rows = {}
     for p in glob.glob(f'{mx}/cells/*/stats.json'):
         s = json.load(open(p))
         s.setdefault('commit_worst_ms', worst_commit_ms(os.path.dirname(p)))
+        for k, v in block_time_ms(os.path.dirname(p)).items():
+            s.setdefault(k, v)
         rows[(s['L'] + ('@W2' if s.get('W', W1) != W1 else ''), s['M'])] = s
     running = open(f'{mx}/running.txt').read().split() if os.path.exists(f'{mx}/running.txt') else []
     return order, rows, (running[0] + ('@W2' if running[2:] == ['w2'] else ''), int(running[1])) if len(running) >= 2 else None
@@ -237,7 +252,14 @@ def charts(mx, rows, running, n):
     fig.suptitle(f'Lookback × SSD merge limit: SSD cost vs speed {sub}', y=1.08, color=INK, fontsize=12)
     save(fig, mx, 'frontier')
     plt.close(fig)
-    for name, key, label, high in FRONTIERS + [WORST]:
+    fig, axes = plt.subplots(1, 3, figsize=(19, 5.2), facecolor=SURFACE)
+    for ax, f in zip(axes, BPT):
+        frontier(ax, *f[1:])
+    fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(0.5, 0.97), ncol=len(handles), frameon=False, fontsize=8, columnspacing=1.2, handletextpad=0.3)
+    fig.suptitle(f'Lookback × SSD merge limit: SSD cost vs block processing time {sub}', y=1.08, color=INK, fontsize=12)
+    save(fig, mx, 'frontier_bpt')
+    plt.close(fig)
+    for name, key, label, high in FRONTIERS + [WORST] + BPT:
         fig, ax = plt.subplots(figsize=(11, 7), facecolor=SURFACE)
         frontier(ax, key, label, high)
         fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(0.5, 0.89), ncol=len(handles), frameon=False, fontsize=9, columnspacing=1.2, handletextpad=0.3)
@@ -321,17 +343,18 @@ def report(mx):
             s = dict(rows[k], order=idx.get(k))
             w.writerow([s.get(c) for c in COLS + ['rc', 'root_errors']])
     charts(mx, rows, running, len(order))
-    table = ['| # | L | M | Mgas/s per block mean / p50 / p5 / p1 | wall Mgas/s | commit p50 / p95 / p99 ms | SSD GB | HDD GB | hot files | SSD / HDD probes per block | '
-             'demotions (GB) | cold merges | duration h | rc / root err / OOM / peak GiB |', '|' + '---|' * 14]
+    table = ['| # | L | M | Mgas/s per block mean / p50 / p5 / p1 | wall Mgas/s | block p50 / p99 / worst ms | commit p50 / p95 / p99 ms | SSD GB | HDD GB | hot files | SSD / HDD probes per block | '
+             'demotions (GB) | cold merges | duration h | rc / root err / OOM / peak GiB |', '|' + '---|' * 15]
     for o in order:
         k = (sk(o), int(o[3]))
         s = rows.get(k)
         cell = f'[{k[0]}/{o[3]}](cells/{o[2]}_m{o[3]}{"_w2" if "@W2" in k[0] else ""}/)'
         if not s:
-            table.append(f'| {o[0]} | {k[0]} | {o[3]} | {"running" if running == k else "pending"} |' + ' |' * 10)
+            table.append(f'| {o[0]} | {k[0]} | {o[3]} | {"running" if running == k else "pending"} |' + ' |' * 11)
             continue
         dur = s.get('duration_s')
         table.append(f'| {o[0]} | {cell} | {o[3]} | {" / ".join(fmtv(s.get(k)) for k in ("mgas_s_per_block", "mgas_s_p50", "mgas_s_p5", "mgas_s_p1"))} | {fmtv(s.get("wall_mgas_s"))} | '
+                     f'{fmtv(s.get("bpt_p50_ms"), 0)} / {fmtv(s.get("bpt_p99_ms"), 0)} / {fmtv(s.get("bpt_worst_ms"), 0)} | '
                      f'{fmtv(s.get("commit_p50_ms"))} / {fmtv(s.get("commit_p95_ms"))} / {fmtv(s.get("commit_p99_ms"))} | {fmtv(s.get("ssd_commit_gb"))} | '
                      f'{fmtv(s.get("hdd_commit_gb"))} | {fmtv(s.get("hot_files"))} | {fmtv(s.get("ssd_probes_per_block"), 0)} / '
                      f'{fmtv(s.get("hdd_probes_per_block"), 0)} | {fmtv(s.get("demotions"))} ({fmtv(s.get("demoted_gb"))}) | '
@@ -369,6 +392,8 @@ is 25,400,000 − 1,944,000 = 23,456,000, inside that file, so nothing could go 
 ![frontier: commitment p99](frontier_p99.png)
 
 ![frontier: commitment worst](frontier_worst.png)
+
+![frontier: block processing time p50 / p99 / worst](frontier_bpt.png)
 
 ![trends](trends.png)
 
