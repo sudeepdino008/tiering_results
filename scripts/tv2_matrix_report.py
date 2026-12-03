@@ -393,7 +393,11 @@ is 25,400,000 − 1,944,000 = 23,456,000, inside that file, so nothing could go 
 
 ![frontier: commitment worst](frontier_worst.png)
 
-![frontier: block processing time p50 / p99 / worst](frontier_bpt.png)
+![frontier: block processing time p50](frontier_bpt_p50.png)
+
+![frontier: block processing time p99](frontier_bpt_p99.png)
+
+![frontier: block processing time worst](frontier_bpt_worst.png)
 
 ![trends](trends.png)
 
