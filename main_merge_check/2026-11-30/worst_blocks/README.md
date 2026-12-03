@@ -164,8 +164,7 @@ rc 0, 0 root errors, oom_kill 0. precheck_after FAIL on all of them: the 9216-92
 ![block time vs HDD-file reads](bpt_vs_hdd_reads.png)
 
 Found reads in cold commitment files per block (they passed the SSD index; ~90 % go to the disk), gate + 64 workers:
-p50 35, p90 132, p99 387, max 1,469. Block time grows by 1.88 ms per read (r = 0.93). With the XEN preload the read count is the
-same (reads in the locked range are counted, but served from memory) and the slope drops to 1.36 ms per read.
+p50 35, p90 132, p99 387, max 1,469. Block time grows by 1.88 ms per read (r = 0.93).
 Per-block data: `long_gate_w64_blocks.csv`, `long_prexen2g_blocks.csv` (`cold_found`, `bpt_ms`); chart `tv2_bpt_vs_hdd_reads.py`.
 
 Files: `long_gate_w64_vs_m128.txt`, `long_hot2g_vs_gate_w64.txt`, `long_hot2gb_vs_gate_w64.txt`, `long_hot2gb_owners.txt`,
