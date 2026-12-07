@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Charts for stage 17.2: block time vs cold reads of the top contract; phase split of the slowest blocks.
+"""Charts for stage 17.2: block processing time vs cold probes of the top contract; phase split of the slowest blocks.
 usage: tv2_worst_blocks_charts.py <rp_diag_blocks.csv> <allssd log> <out dir>"""
 import csv, os, sys
 import matplotlib
@@ -37,11 +37,12 @@ def xen_reads(r):
 
 fig, ax = plt.subplots(figsize=(8, 4.5))
 ax.scatter([xen_reads(r) for r in rows], [f(r, 'bpt_ms') for r in rows], s=10, color=C[0], alpha=0.6, linewidths=0)
-ax.set_xlabel('cold commitment reads in the XEN storage trie per block', color=INK)
+ax.set_xlabel('cold probes in the XEN storage trie per block', color=INK)
+fig.text(0.01, 0.005, 'probe = cold-file lookup before the SSD index filter; read = a probe that passed it and reads the HDD file (about 1 in 4.4)', fontsize=7.5, color=INK)
 ax.set_ylabel('block processing time, ms', color=INK)
 ax.set_title('6mo M=128 at W, blocks 25,405,501-25,407,300 (rp_diag)', color=INK, fontsize=10, loc='left')
 style(ax)
-fig.tight_layout()
+fig.tight_layout(rect=(0, 0.03, 1, 1))
 fig.savefig(os.path.join(out, 'bpt_vs_xen_cold_reads.png'), dpi=120)
 
 slow = sorted(rows, key=lambda r: -f(r, 'bpt_ms'))[:15]

@@ -4,6 +4,8 @@ Setup: 6mo lookback, M=128, at W = 25,400,000. Cold files are on `/sbackup` (0-8
 64 GB scope, caches dropped, offline BALs, `BAL_BATCH_PREFETCH=false KV_READ_METRICS=false`.
 Replay: one kept base datadir executed W..25,405,500. Each replay is a fresh mirror of it and runs blocks 25,405,501..25,407,300
 (1,800 blocks, about 12 minutes).
+Terms: a cold **probe** is a commitment lookup that missed the state cache and the SSD files and is checked against the cold
+file set; a cold **read** is a probe that passed the SSD `.kvi` index filter and reads the HDD file (about 1 in 4.4 probes).
 
 ## Replay check
 
@@ -31,9 +33,9 @@ All 44 blocks above 1 s are XEN batch-mint blocks. 4–9 transactions (to `0x0a2
 The heavy fast blocks also write about 800 slots of one contract (`0xc0114f14…`, transfers plus CREATE). That contract is new,
 so its trie is on SSD. Gas does not decide the speed. Cold trie paths decide it. Per block (`block_content.json`).
 
-![block time vs XEN cold reads](bpt_vs_xen_cold_reads.png)
+![block processing time vs XEN cold probes](bpt_vs_xen_cold_reads.png)
 
-Block time vs cold commitment reads in the XEN storage trie: linear, 0.61 ms per read + 139 ms, r = 0.97 (1,800 blocks).
+Block processing time vs cold probes in the XEN storage trie: linear, 0.61 ms per probe + 139 ms, r = 0.97 (1,800 blocks).
 
 | XEN slots written in the block | blocks | time p50 | > 1 s |
 |---|---|---|---|
@@ -53,9 +55,9 @@ Cold probes per block by trie part and depth (nibbles; storage depth counted bel
 | 500 ms – 1 s | 79 | 1,029 | 69 / 712 / 74 |
 | < 250 ms | 59 | 266 | 14 / 7 / 1 |
 
-- Nearly all cold reads on slow blocks are the deep levels (6–8) of the XEN storage trie, one path per old touched slot.
+- Nearly all cold probes on slow blocks are the deep levels (6–8) of the XEN storage trie, one path per old touched slot.
   The upper levels are hot already. Keeping the "top N levels" on SSD would need about 8 storage levels of this one contract.
-- Account-trie cold reads are about the same in all groups (~50 per block).
+- Account-trie cold probes are about the same in all groups (~50 per block).
 - A found cold probe costs ~35 ms (HDD latency). A miss costs ~0 ms: the `.kvi` fingerprint on SSD filters it (fit over all
   blocks; 145k found vs 793k miss probes). A wider existence filter (stage 19) would not help here.
 - On the worst block: 4,877 cold probes, 1,228 found, 43.7 s of summed read time in 3.1 s, so ~14–16 reads in flight.
@@ -69,7 +71,7 @@ The extra time over all-SSD (black tick) is in one of two places, about the same
   `prefetchKey` → `Warmuper.WarmKey`, a blocking send into a queue of `workers*64` items (16 workers). Each worker walks one key
   depth by depth, so each cold level is one sequential HDD read. When the queue is full, the committer waits. `compute` then
   starts with `finishPrefetch`, which waits for all queued keys (prefetch wait: 678 ms on the worst block). On the worst block
-  exec ends at 405 ms, compute starts at 2,396 ms, and 4,307 of the 4,877 cold reads happen after exec.
+  exec ends at 405 ms, compute starts at 2,396 ms, and 4,307 of the 4,877 cold probes happen after exec.
 - **Exec** (orange) grows from ~200–460 ms (all-SSD) to 0.9–1.8 s on some blocks, although exec reads no commitment data.
   On these blocks the BAL trie warmup runs as long as exec (when not cancelled, exec ends a median of 14 ms after the warmup).
   Why exec waits is not proved here. Hypothesis: goroutines that take major page faults on mmapped cold files hold their
@@ -165,7 +167,7 @@ rc 0, 0 root errors, oom_kill 0. precheck_after FAIL on all of them: the 9216-92
 
 With the distribution of reads per block: `bpt_vs_hdd_reads.png`.
 
-Found reads in cold commitment files per block (they passed the SSD index; ~90 % go to the disk), gate + 64 workers:
+Cold reads per block (probes that passed the SSD index; ~90 % go to the disk), gate + 64 workers:
 p50 35, p90 132, p99 387, max 1,469. Block processing time grows by 1.88 ms per read (r = 0.93).
 Per-block data: `long_gate_w64_blocks.csv`, `long_prexen2g_blocks.csv` (`cold_found`, `bpt_ms`); chart `tv2_bpt_vs_hdd_reads.py`.
 
@@ -191,9 +193,9 @@ Files: `long_gate_w64_vs_m128.txt`, `long_hot2g_vs_gate_w64.txt`, `long_hot2gb_v
    offsets per block) lets the disk reorder; measure r_await and queue depth.
 3. Read the cold paths of a block before exec: the BAL lists every written slot, so the XEN paths are known at block start.
 4. Check the exec slowdown (page-fault / P hypothesis) with a Go trace.
-5. Not promising here: top N trie levels on SSD (the cold reads are levels 6–8 of one contract), wider existence filter.
+5. Not promising here: top N trie levels on SSD (the cold probes are levels 6–8 of one contract), wider existence filter.
 
 ## Files
-- `rp_diag_blocks.csv`: one row per block (spans, cold reads by part, depth, top owners, warmup, block time); `tv2_blockdiag.py`.
+- `rp_diag_blocks.csv`: one row per block (spans, cold probes by part, depth, top owners, warmup, block time); `tv2_blockdiag.py`.
 - `block_content.json`: gas, txs, BAL counts and the top-contract txs for the three groups; `tv2_block_content.py`, `tv2_bal_blocks.py`.
 - Charts: `tv2_worst_blocks_charts.py`. Diag code: local commit 95c4c937ec (not pushed), env `TV2_BLOCK_DIAG=true`.

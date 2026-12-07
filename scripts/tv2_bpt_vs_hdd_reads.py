@@ -46,14 +46,14 @@ for i, (name, path) in enumerate(runs):
     p = {q: pct(x, q) for q in (.5, .9, .99)}
     b.hist(x, bins=range(0, int(xm) + 25, 25), color=C[i], alpha=0.55 if i else 0.8, edgecolor=SURF, lw=0.3,
            label=f'{name}: p50 {p[.5]:.0f}, p90 {p[.9]:.0f}, p99 {p[.99]:.0f}, max {xm:.0f}')
-a.set_xlabel('found reads in cold (HDD) commitment files per block', color=INK2)
+a.set_xlabel('cold reads (HDD commitment files) per block', color=INK2)
 a.set_ylabel('block processing time, ms', color=INK2)
 a.set_title('Block processing time vs HDD-file reads', loc='left', fontsize=11, color=INK)
 a.legend(frameon=False, fontsize=8.5, loc='upper left')
 a.set_ylim(0)
 a.set_xlim(0)
 b.set_yscale('log')
-b.set_xlabel('found reads in cold (HDD) commitment files per block', color=INK2)
+b.set_xlabel('cold reads (HDD commitment files) per block', color=INK2)
 b.set_ylabel('blocks (log scale)', color=INK2)
 if len(runs) > 1:
     b.set_title('Distribution of HDD-file reads per block', loc='left', fontsize=11, color=INK)
@@ -63,7 +63,7 @@ else:
                 loc='left', fontsize=11, color=INK)
 b.set_xlim(0)
 fig.suptitle('6mo lookback, M=128 (~27 d), at W: blocks 25,400,051..25,410,000, gate + 64 workers', x=0.06, y=1.04, ha='left', fontsize=12, color=INK)
-fig.text(0.06, -0.03, 'A found read is a cold-file lookup that passed the SSD index; ~90 % of them go to the disk.',
+fig.text(0.06, -0.03, 'read = a cold probe (lookup that missed the SSD files) that passed the SSD index filter and reads the HDD file; ~90 % go to the disk.',
          fontsize=8, color=INK2)
 fig.savefig(out, dpi=130, bbox_inches='tight', facecolor=SURF)
 b.remove()
