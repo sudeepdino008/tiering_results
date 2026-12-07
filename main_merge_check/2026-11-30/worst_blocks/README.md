@@ -161,10 +161,12 @@ rc 0, 0 root errors, oom_kill 0. precheck_after FAIL on all of them: the 9216-92
 
 ### HDD-file reads per block (10,000 blocks)
 
-![block time vs HDD-file reads](bpt_vs_hdd_reads.png)
+![block processing time vs HDD-file reads](bpt_vs_hdd_reads_scatter.png)
+
+With the distribution of reads per block: `bpt_vs_hdd_reads.png`.
 
 Found reads in cold commitment files per block (they passed the SSD index; ~90 % go to the disk), gate + 64 workers:
-p50 35, p90 132, p99 387, max 1,469. Block time grows by 1.88 ms per read (r = 0.93).
+p50 35, p90 132, p99 387, max 1,469. Block processing time grows by 1.88 ms per read (r = 0.93).
 Per-block data: `long_gate_w64_blocks.csv`, `long_prexen2g_blocks.csv` (`cold_found`, `bpt_ms`); chart `tv2_bpt_vs_hdd_reads.py`.
 
 Files: `long_gate_w64_vs_m128.txt`, `long_hot2g_vs_gate_w64.txt`, `long_hot2gb_vs_gate_w64.txt`, `long_hot2gb_owners.txt`,
