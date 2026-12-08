@@ -178,6 +178,35 @@ XEN block = the BAL writes storage of `0x06450dee…` (1,554 of 10,000 blocks; l
 The other 8,446 blocks: block processing time p50 135 ms, p99 359 ms, worst 976 ms, none above 1 s; cold reads p50 31, p99 116.
 Fit 1.06 ms per read + 106 ms, r = 0.54: the reads of these blocks happen during exec, where 64 workers run them in parallel
 (block 25,403,823: 1,469 reads, 28 s of summed read time in 546 ms). With the distribution of reads: `bpt_vs_hdd_reads_noxen.png`.
+
+#### Worst case per read count
+
+Blocks grouped by cold reads per block (bins 0-10, 10-25, 25-50, 50-100, 100-200, 200-300, 300-400, 400-600, 600-800, 800-1200, 1200-1600);
+per bin the p50, p95 and max of block processing time. The dashed line is a least-squares fit through the bin p95 values, weighted by sqrt(n):
+the 95th-percentile budget for a block with N cold reads. Script: `tv2_bpt_worst_case.py`.
+
+![worst case: block processing time vs cold reads](bpt_worst_case.png)
+
+| reads per block | blocks | p50 | p95 | max |
+|---|---|---|---|---|
+| 0-10 | 551 | 67 ms | 167 ms | 749 ms |
+| 10-25 | 2,484 | 101 ms | 190 ms | 923 ms |
+| 25-50 | 3,665 | 139 ms | 218 ms | 976 ms |
+| 50-100 | 1,934 | 194 ms | 298 ms | 787 ms |
+| 100-200 | 789 | 367 ms | 512 ms | 668 ms |
+| 200-300 | 315 | 563 ms | 748 ms | 872 ms |
+| 300-400 | 117 | 769 ms | 897 ms | 987 ms |
+| 400-600 | 60 | 988 ms | 1,237 ms | 1,269 ms |
+| 600-800 | 24 | 1,354 ms | 1,519 ms | 1,588 ms |
+| 800-1200 | 8 | 1,604 ms | 2,215 ms | 2,437 ms |
+| 1200-1600 | 3 | 2,260 ms | 2,445 ms | 2,466 ms |
+
+p95 line: 2.35 ms per read + 148 ms. Above 100 reads p50, p95 and max of a bin lie within about 20 % of each other.
+Below 100 reads the bin max (750-976 ms) is not read-driven.
+
+![worst case: block processing time vs cold reads, XEN blocks removed](bpt_worst_case_noxen.png)
+
+XEN blocks removed: p95 line 2.18 ms per read + 146 ms (bins up to 200-300 reads only; 6 blocks above that).
 Per-block data: `long_gate_w64_blocks.csv`, `long_prexen2g_blocks.csv` (`cold_found`, `bpt_ms`); chart `tv2_bpt_vs_hdd_reads.py`.
 
 Files: `long_gate_w64_vs_m128.txt`, `long_hot2g_vs_gate_w64.txt`, `long_hot2gb_vs_gate_w64.txt`, `long_hot2gb_owners.txt`,
