@@ -169,6 +169,15 @@ With the distribution of reads per block: `bpt_vs_hdd_reads.png`.
 
 Cold reads per block (probes that passed the SSD index; ~90 % go to the disk), gate + 64 workers:
 p50 35, p90 132, p99 387, max 1,469. Block processing time grows by 1.88 ms per read (r = 0.93).
+
+#### Without the XEN blocks
+
+![block processing time vs HDD-file reads, XEN blocks removed](bpt_vs_hdd_reads_noxen_scatter.png)
+
+XEN block = the BAL writes storage of `0x06450dee…` (1,554 of 10,000 blocks; list `long_gate_w64_xen_blocks.json`, script `tv2_xen_blocks.py`).
+The other 8,446 blocks: block processing time p50 135 ms, p99 359 ms, worst 976 ms, none above 1 s; cold reads p50 31, p99 116.
+Fit 1.06 ms per read + 106 ms, r = 0.54: the reads of these blocks happen during exec, where 64 workers run them in parallel
+(block 25,403,823: 1,469 reads, 28 s of summed read time in 546 ms). With the distribution of reads: `bpt_vs_hdd_reads_noxen.png`.
 Per-block data: `long_gate_w64_blocks.csv`, `long_prexen2g_blocks.csv` (`cold_found`, `bpt_ms`); chart `tv2_bpt_vs_hdd_reads.py`.
 
 Files: `long_gate_w64_vs_m128.txt`, `long_hot2g_vs_gate_w64.txt`, `long_hot2gb_vs_gate_w64.txt`, `long_hot2gb_owners.txt`,
