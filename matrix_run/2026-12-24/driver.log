@@ -2,3 +2,4 @@
 2026-12-24T15:32:11Z cell 6mo/32: prepare (est new 283 GB, free 843 GB)
 2026-12-24T15:32:52Z cell 6mo/32: prepare failed rc=2
 2026-12-24T15:32:52Z cell 6mo/32: rc=2 in 0 min; 
+2026-12-24T15:34:40Z driver start: 6mo:32 3mo:64 6mo:1 6mo:128 3mo:128 3mo:32 6mo:64 6mo:4 4mo:64 4mo:4 4mo:32 3mo:1 4mo:1 3mo:4 4mo:128 6mo:32:w2 9mo:32:w2 9mo:64:w2 9mo:128:w2 9mo:1:w2 9mo:4:w2

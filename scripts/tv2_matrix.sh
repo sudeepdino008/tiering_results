@@ -11,6 +11,7 @@ SRC=/erigon-data/tv2_scripts
 STAGE=${STAGE:-17}
 FROZEN=${FROZEN:-/erigon-data/tv2_logs/stage$STAGE/scripts}
 BIN=${BIN:-/erigon-data/tv2_logs/stage16/bin}
+PREPBIN=${PREPBIN:-$BIN}  # template tools (seg retire, print_stages); a newer binary cannot open older base DBs read-only
 RUNENV=${RUNENV:-}  # extra erigon env, e.g. "TRIE_BAL_WARMUPERS=64 FILES_BLOCKING_ASYNC_IO=true"
 KEEPLOG=${KEEPLOG:-}  # dir; the full run.out of each cell is kept there gzipped
 HDD=/backup/erigon-hdd
@@ -60,7 +61,7 @@ cell() { # returns 0 = done/ran, 2 = skipped: space
   delete $DD $COLDROOT/$NAME
   log "cell $L/$M$SFX: prepare (est new $est GB, free $(free_gb) GB)"
   local t0=$SECONDS rc
-  W=$W BASE=$BASE TAG=$SFX ERIGON=$BIN/erigon INTEGRATION=$BIN/integration bash $FROZEN/tv2_prepare.sh --lookback-blocks $L --hot-merge-steps $M --name $NAME > $C/logs/prepare.log 2>&1
+  W=$W BASE=$BASE TAG=$SFX ERIGON=$PREPBIN/erigon INTEGRATION=$PREPBIN/integration bash $FROZEN/tv2_prepare.sh --lookback-blocks $L --hot-merge-steps $M --name $NAME > $C/logs/prepare.log 2>&1
   rc=$?
   if [ $rc = 0 ]; then
     log "cell $L/$M$SFX: prepared in $((SECONDS - t0)) s; run $RUN"
