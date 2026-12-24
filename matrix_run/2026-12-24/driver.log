@@ -8,3 +8,5 @@
 2026-12-24T17:16:38Z cell 6mo/32: post-run precheck FAIL
 2026-12-24T17:17:43Z cell 6mo/32: rc=0 in 102 min; 
 2026-12-24T17:18:06Z cell 3mo/64: prepare (est new 194 GB, free 843 GB)
+2026-12-24T18:03:49Z cell 3mo/64: prepared in 2743 s; run mx_3mo_m64_w25400000_2026-12-24
+2026-12-24T19:26:59Z cell 3mo/64: rc=0 in 128 min; "mgas_s_per_block": 118.0329834536973
