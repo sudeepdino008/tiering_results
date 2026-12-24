@@ -1,6 +1,6 @@
 # Matrix run: lookback × SSD merge limit (stage 17)
 
-Updated 2026-12-24T15:32:08Z. 0/21 cells done, running 6mo/32.
+Updated 2026-12-24T15:32:58Z. 0/21 cells done.
 
 Each cell: 10,000 chaintip blocks 25,400,001..25,410,000 from W = 25,400,000, demotion on, offline BALs, state cache on,
 `--tiering.cold-io-max-mbps=50`, erigon 3e2c0e3c5d (gate FILES_BLOCKING_ASYNC_IO=true, TRIE_BAL_WARMUPERS=64, BAL_BATCH_PREFETCH=false, KV_READ_METRICS=false), 64 GiB memory scope (page cache included), page caches dropped before the start.
@@ -40,7 +40,7 @@ is 25,400,000 − 1,944,000 = 23,456,000, inside that file, so nothing could go 
 
 | # | L | M | Mgas/s per block mean / p50 / p5 / p1 | wall Mgas/s | block processing time p50 / p99 / worst ms | commit p50 / p95 / p99 ms | SSD GB | HDD GB | hot files | SSD / HDD probes per block | demotions (GB) | cold merges | duration h | rc / root err / OOM / peak GiB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 6mo | 32 | running | | | | | | | | | | | |
+| 1 | [6mo/32](cells/6mo_m32/) | 32 | — / — / — / — | — | — / — / — | — / — / — | — | — | — | — / — | — (—) | — | — | 2 / None / None / — |
 | 2 | 3mo | 64 | pending | | | | | | | | | | | |
 | 3 | 6mo | 1 | pending | | | | | | | | | | | |
 | 4 | 6mo | 128 | pending | | | | | | | | | | | |
