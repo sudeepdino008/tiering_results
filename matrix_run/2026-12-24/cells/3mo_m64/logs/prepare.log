@@ -1,0 +1,4 @@
+2026-12-24T17:18:06Z template tv2_tpl_3mo_h64: mirror /erigon-data/tv2_1s_base
+2026-12-24T17:19:51Z boundary block 24752000 min_txnum 3404183896 step 8714
+2026-12-24T17:20:04Z cold files staged on SSD: 523 (below step 8714) in 118 s
+2026-12-24T17:20:04Z tiered seg retire (cold merges on SSD in /erigon-data/tv2_tpl_3mo_h64_coldstage)

@@ -1,9 +1,9 @@
 # Matrix run: lookback × SSD merge limit (stage 17)
 
-Updated 2026-12-24T17:18:04Z. 0/21 cells done, running 3mo/64.
+Updated 2026-12-24T17:27:29Z. 1/21 cells done, running 3mo/64.
 
 Each cell: 10,000 chaintip blocks 25,400,001..25,410,000 from W = 25,400,000, demotion on, offline BALs, state cache on,
-`--tiering.cold-io-max-mbps=50`, erigon 3e2c0e3c5d (gate FILES_BLOCKING_ASYNC_IO=true, TRIE_BAL_WARMUPERS=64, BAL_BATCH_PREFETCH=false, KV_READ_METRICS=false), 64 GiB memory scope (page cache included), page caches dropped before the start.
+`--tiering.cold-io-max-mbps=50`, erigon c604cf14, 64 GiB memory scope (page cache included), page caches dropped before the start.
 L = lookback (cold boundary = W − L), M = SSD merge limit for commitment files (`--tiering.commitment-hot-merge-steps`).
 Cold files are pre-merged and on HDD; hot files on SSD are merged up to M steps. All-SSD baseline (256-step merges):
 275.6 Mgas/s per block, block processing time p50 / p99 / worst 104.6 / 352.9 / 1486.8 ms, SSD commitment 307 GB (`baseline_allssd_3e2c0e3c5d_w25400000_2026-12-24`).
@@ -30,6 +30,11 @@ is 25,400,000 − 1,944,000 = 23,456,000, inside that file, so nothing could go 
 
 ![frontier: commitment worst](frontier_worst.png)
 
+![frontier: block processing time p50 at W](frontier_bpt_p50.png)
+
+![frontier: block processing time p99 at W](frontier_bpt_p99.png)
+
+![frontier: block processing time worst at W](frontier_bpt_worst.png)
 
 
 ![trends](trends.png)
@@ -40,7 +45,7 @@ is 25,400,000 − 1,944,000 = 23,456,000, inside that file, so nothing could go 
 
 | # | L | M | Mgas/s per block mean / p50 / p5 / p1 | wall Mgas/s | block processing time p50 / p99 / worst ms | commit p50 / p95 / p99 ms | SSD GB | HDD GB | hot files | SSD / HDD probes per block | demotions (GB) | cold merges | duration h | rc / root err / OOM / peak GiB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 6mo | 32 | pending | | | | | | | | | | | |
+| 1 | [6mo/32](cells/6mo_m32/) | 32 | 186.0 / 177.7 / 62.2 / 40.5 | 93.4 | 150 / 896 / 2,697 | 19.0 / 45.3 / 60.6 | 269.6 | 185.6 | 35 | 8,177 / 338 | 0 (0) | 0 | 0.90 | 0 / 0 / 0 / 64.0 |
 | 2 | 3mo | 64 | running | | | | | | | | | | | |
 | 3 | 6mo | 1 | pending | | | | | | | | | | | |
 | 4 | 6mo | 128 | pending | | | | | | | | | | | |
