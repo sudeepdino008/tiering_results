@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/erigon-data/tv2_logs/stage17.5/scripts/tv2_matrix_report.py", line 460, in <module>
+    main()
+  File "/erigon-data/tv2_logs/stage17.5/scripts/tv2_matrix_report.py", line 450, in main
+    stats(*args)
+  File "/erigon-data/tv2_logs/stage17.5/scripts/tv2_matrix_report.py", line 92, in stats
+    st.update(bpt_from_log(log.splitlines()))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/erigon-data/tv2_logs/stage17.5/scripts/tv2_matrix_report.py", line 142, in bpt_from_log
+    from tv2_block_processing import parse
+ModuleNotFoundError: No module named 'tv2_block_processing'
