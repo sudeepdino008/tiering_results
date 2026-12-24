@@ -18,3 +18,6 @@
 2026-12-24T20:30:30Z cell 6mo/128: prepared in 96 s; run mx_6mo_m128_w25400000_2026-12-24
 2026-12-24T21:24:07Z cell 6mo/128: post-run precheck FAIL
 2026-12-24T21:25:11Z cell 6mo/128: rc=0 in 56 min; "mgas_s_per_block": 187.36817487128553
+2026-12-24T21:25:38Z cell 3mo/128: prepare (est new 175 GB, free 1007 GB)
+2026-12-24T22:09:48Z cell 3mo/128: prepared in 2650 s; run mx_3mo_m128_w25400000_2026-12-24
+2026-12-24T23:33:10Z cell 3mo/128: rc=0 in 127 min; "mgas_s_per_block": 117.46875165639243
