@@ -31,6 +31,9 @@ BASELINE = {'mgas_s_per_block': 277, 'commit_p50_ms': 22.4, 'commit_p95_ms': 73.
 BASE_UNIT = {'mgas_s_per_block': 'Mgas/s', 'commit_p50_ms': 'ms p50', 'commit_p95_ms': 'ms p95', 'commit_p99_ms': 'ms p99', 'commit_worst_ms': 'ms worst',
              'bpt_p50_ms': 'ms p50', 'bpt_p99_ms': 'ms p99', 'bpt_worst_ms': 'ms worst'}
 BASE_AT = 'W'
+if os.path.exists(f'{MX}/baseline.json'):
+    BASELINE = {**{k: v for k, v in BASELINE.items() if not k.startswith(('commit_', 'bpt_'))}, **json.load(open(f'{MX}/baseline.json'))}
+BIN_DESC = os.environ.get('TV2_BIN_DESC', 'erigon c604cf14')
 W2_SSD_GB = 380  # all-SSD commitment at W2 after default seg retire; size only, no run
 FRONTIERS = [('mgas', 'mgas_s_per_block', 'Mgas/s per block (higher is better)', True),
              ('p50', 'commit_p50_ms', 'commitment p50 ms per block (lower is better)', False),
@@ -86,6 +89,7 @@ def stats(cell, run, dd, L, M, rc, W=W1):
     out = f'{dd}/logs/run.out'
     log = open(out, errors='replace').read() if os.path.exists(out) else ''
     st['root_errors'] = len(re.findall(r'Wrong trie root', log))
+    st.update(bpt_from_log(log.splitlines()))
     blk = re.findall(r'blk=(\d+)', log)
     st['last_block'] = int(blk[-1]) if blk else None
     if int(rc) != 0:
@@ -132,6 +136,15 @@ def stats(cell, run, dd, L, M, rc, W=W1):
         st['metrics_error'] = repr(e)[:500]
     json.dump(st, open(f'{cell}/stats.json', 'w'), indent=1)
     print(json.dumps({k: v for k, v in st.items() if k != 'error_excerpt'}))
+
+
+def bpt_from_log(lines):
+    from tv2_block_processing import parse
+    ms = sorted(v[0] for v in parse(lines).values())
+    if not ms:
+        return {}
+    q = lambda f: round(ms[min(len(ms) - 1, int(f * len(ms)))], 1)
+    return {'bpt_blocks': len(ms), 'bpt_p50_ms': q(.5), 'bpt_p90_ms': q(.9), 'bpt_p95_ms': q(.95), 'bpt_p99_ms': q(.99), 'bpt_worst_ms': round(ms[-1], 1)}
 
 
 def worst_commit_ms(cell):
@@ -380,10 +393,10 @@ def report(mx):
 Updated {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}. {len([r for r in rows.values() if ok(r)])}/{len(order)} cells done{f', running {running[0]}/{running[1]}' if running else ''}.
 
 Each cell: 10,000 chaintip blocks 25,400,001..25,410,000 from W = 25,400,000, demotion on, offline BALs, state cache on,
-`--tiering.cold-io-max-mbps=50`, erigon c604cf14, 64 GiB memory scope (page cache included), page caches dropped before the start.
+`--tiering.cold-io-max-mbps=50`, {BIN_DESC}, 64 GiB memory scope (page cache included), page caches dropped before the start.
 L = lookback (cold boundary = W − L), M = SSD merge limit for commitment files (`--tiering.commitment-hot-merge-steps`).
 Cold files are pre-merged and on HDD; hot files on SSD are merged up to M steps. All-SSD baseline (256-step merges):
-{BASELINE['mgas_s_per_block']} Mgas/s per block (p50 / p5 / p1: 272.0 / 128.6 / 83.8), SSD commitment {BASELINE['ssd_commit_gb']} GB (`{BASELINE['name']}`).
+{BASELINE['mgas_s_per_block']} Mgas/s per block, block processing time p50 / p99 / worst {BASELINE.get('bpt_p50_ms')} / {BASELINE.get('bpt_p99_ms')} / {BASELINE.get('bpt_worst_ms')} ms, SSD commitment {BASELINE['ssd_commit_gb']} GB (`{BASELINE['name']}`).
 All-SSD commitment at W2 (default `seg retire` of `tv2_1s_base_w2`, size only, no run): {W2_SSD_GB} GB.
 Mgas/s per block = mean of the per-block value; p50/p5/p1 come from the `exec_block_mgas_per_sec` histogram
 (bucket edges 5, 10, 20, 30, 40, 50, 60, 80, 100, 125, 150, 200, 300; linear inside a bucket). SSD/HDD GB = commitment `.kv` bytes per tier at the run end.

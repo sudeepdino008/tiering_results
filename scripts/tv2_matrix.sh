@@ -8,8 +8,11 @@
 set -uo pipefail
 MX=${MX:-/home/moskud/tiering_results/matrix_run/2026-11-16}
 SRC=/erigon-data/tv2_scripts
-FROZEN=/erigon-data/tv2_logs/stage17/scripts
-BIN=/erigon-data/tv2_logs/stage16/bin
+STAGE=${STAGE:-17}
+FROZEN=${FROZEN:-/erigon-data/tv2_logs/stage$STAGE/scripts}
+BIN=${BIN:-/erigon-data/tv2_logs/stage16/bin}
+RUNENV=${RUNENV:-}  # extra erigon env, e.g. "TRIE_BAL_WARMUPERS=64 FILES_BLOCKING_ASYNC_IO=true"
+KEEPLOG=${KEEPLOG:-}  # dir; the full run.out of each cell is kept there gzipped
 HDD=/backup/erigon-hdd
 export COLDROOT=${COLDROOT:-$HDD} TV2_MX=$MX
 NOTES=/home/moskud/worktrees/tiering_v2/ralph_notes.md
@@ -20,7 +23,7 @@ declare -A RATIO=([1]=0 [4]=0.70 [32]=0.36 [64]=0.30 [128]=0.25)
 
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a $MX/driver.log; }
 free_gb() { df --output=avail -BG / | tail -1 | tr -dc 0-9; }
-tpl_of() { [ "$2" = 1 ] && echo tv2_tpl_$1$3 || echo tv2_tpl_$1$3_h$2; }
+tpl_of() { [ "$2" = 1 ] && echo tv2_tpl_$1${3:-} || echo tv2_tpl_$1${3:-}_h$2; }
 
 delete() { # deletable per the stage-17 policy; every deletion is logged in ralph_notes.md
   local p
@@ -28,12 +31,12 @@ delete() { # deletable per the stage-17 policy; every deletion is logged in ralp
     [ -e "$p" ] || continue
     case $p in /erigon-data/tv2_mx_*|/erigon-data/tv2_tpl_*|/erigon-data/*_coldstage|$HDD/tv2_mx_*|$HDD/tv2_tpl_*|/sbackup/tv2_mx_*) ;;
       *) log "refusing to delete $p"; return 1 ;; esac
-    rm -rf "$p" && echo "- $(date -u +%FT%TZ) stage 17 driver deleted $p" >> $NOTES
+    rm -rf "$p" && echo "- $(date -u +%FT%TZ) stage $STAGE driver deleted $p" >> $NOTES
   done
 }
 
 push() {
-  git -C $MX/../.. add matrix_run scripts && git -C $MX/../.. commit -qm "matrix_run: $1" && git -C $MX/../.. push -q || log "push failed ($1)"
+  git -C $MX/../.. add $MX $(printf "scripts/%s " tv2_prepare.sh tv2_demote_run.sh tv2_report.py tv2_matrix_report.py precheck.py tv2_matrix.sh) && git -C $MX/../.. commit -qm "matrix_run: $1" && git -C $MX/../.. push -q || log "push failed ($1)"
 }
 
 done_cell() { [ -f $1/stats.json ] && $PY -c "import json,sys; sys.exit(json.load(open('$1/stats.json'))['rc'] != 0)"; }
@@ -62,7 +65,7 @@ cell() { # returns 0 = done/ran, 2 = skipped: space
   if [ $rc = 0 ]; then
     log "cell $L/$M$SFX: prepared in $((SECONDS - t0)) s; run $RUN"
     $PY $FROZEN/tv2_matrix_report.py layout $DD > $C/layout_before.md
-    MODE=chaintip STOP=$((W + 10000)) BALFROM=$((W + 1)) BIN=$BIN STAGE=17 EXTRA=--tiering.cold-io-max-mbps=50 \
+    env $RUNENV MODE=chaintip STOP=$((W + 10000)) BALFROM=$((W + 1)) BIN=$BIN STAGE=$STAGE EXTRA=--tiering.cold-io-max-mbps=50 \
       bash $FROZEN/tv2_demote_run.sh $DD $RUN > $C/logs/run_driver.log 2>&1
     rc=$(sed -nE 's/^done rc=([0-9]+)$/\1/p' $C/logs/run_driver.log); rc=${rc:-1}
     grep -q '^cgroup .*memory.max 68719476736' $DD/logs/memcg.txt || { log "cell $L/$M$SFX: memory.max is not 64G"; [ "$rc" = 0 ] && rc=99; }
@@ -70,6 +73,7 @@ cell() { # returns 0 = done/ran, 2 = skipped: space
       || log "cell $L/$M$SFX: post-run precheck FAIL"
     cp $DD/logs/precheck_*.txt $DD/logs/memcg.txt $DD/logs/demote.csv $C/logs/ 2>/dev/null
     tail -300 $DD/logs/run.out > $C/logs/run_tail.out
+    [ -n "$KEEPLOG" ] && mkdir -p $KEEPLOG && gzip -c $DD/logs/run.out > $KEEPLOG/$RUN.run.out.gz
     $PY $FROZEN/tv2_matrix_report.py stats $C $RUN $DD $L $M $rc $W > $C/logs/stats.out 2>&1
     python3 $FROZEN/tv2_report.py $RUN --out $MX/cells --name ${L}_m$M$SFX > $C/logs/report.out 2>&1 || log "cell $L/$M$SFX: tv2_report failed"
   else

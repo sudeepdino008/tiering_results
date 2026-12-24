@@ -21,9 +21,9 @@ python3 /erigon-data/tv2_scripts/tv2_register.py $MPORT $RUN demotion $DD $C
 iostat -x -t nvme0n1 sda 1 > $DD/logs/iostat.txt 2>&1 & IOS=$!
 { echo "== free before drop"; free -h; sync; sudo -n sh -c 'echo 3 > /proc/sys/vm/drop_caches'; echo "== free after global drop"; free -h; } >> $O
 OUT=$DD/logs/run.out
-/erigon-data/tv2_scripts/tv2_mark.sh "start $RUN" run=$RUN stage=$STAGE event=start datadir=$DD "flags=KV_READ_METRICS=true $FLAGS"
+/erigon-data/tv2_scripts/tv2_mark.sh "start $RUN" run=$RUN stage=$STAGE event=start datadir=$DD "flags=KV_READ_METRICS=${KV_READ_METRICS:-true} $FLAGS"
 echo "start $(date -u +%FT%TZ) commit $C mode $MODE" > $OUT
-KV_READ_METRICS=true systemd-run --user --scope -q -p MemoryMax=64G -p MemorySwapMax=0 $BIN/erigon --datadir=$DD --chain=mainnet $FLAGS --log.dir.path=$DD/logs >> $OUT 2>&1 &
+KV_READ_METRICS=${KV_READ_METRICS:-true} systemd-run --user --scope -q -p MemoryMax=64G -p MemorySwapMax=0 $BIN/erigon --datadir=$DD --chain=mainnet $FLAGS --log.dir.path=$DD/logs >> $OUT 2>&1 &
 PID=$!
 ( while kill -0 $PID 2>/dev/null; do echo "$(date +%s) $(awk '{print $12, $10}' /proc/$PID/stat 2>/dev/null)"; sleep 1; done ) > $DD/logs/faults.txt &
 ( for i in $(seq 60); do CG=$(sed -n 's/^0:://p' /proc/$PID/cgroup 2>/dev/null); case $CG in */run-*.scope) break ;; esac; sleep 0.5; done

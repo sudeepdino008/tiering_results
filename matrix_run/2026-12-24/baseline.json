@@ -1,0 +1,11 @@
+{
+ "bpt_blocks": 10000,
+ "bpt_p50_ms": 104.6,
+ "bpt_p90_ms": 200.4,
+ "bpt_p95_ms": 247.6,
+ "bpt_p99_ms": 352.9,
+ "bpt_worst_ms": 1486.8,
+ "name": "baseline_allssd_3e2c0e3c5d_w25400000_2026-12-24",
+ "mgas_s_per_block": 275.6,
+ "ssd_commit_gb": 307
+}
