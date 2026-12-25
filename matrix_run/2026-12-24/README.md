@@ -1,6 +1,6 @@
 # Matrix run: lookback × SSD merge limit (stage 17)
 
-Updated 2026-12-25T19:17:50Z. 15/21 cells done, running 6mo@W2/32.
+Updated 2026-12-25T21:32:04Z. 16/21 cells done.
 
 Each cell: 10,000 chaintip blocks 25,400,001..25,410,000 from W = 25,400,000, demotion on, offline BALs, state cache on,
 `--tiering.cold-io-max-mbps=50`, erigon 3e2c0e3c5d (gate FILES_BLOCKING_ASYNC_IO=true, TRIE_BAL_WARMUPERS=64, BAL_BATCH_PREFETCH=false, KV_READ_METRICS=false), 64 GiB memory scope (page cache included), page caches dropped before the start.
@@ -36,6 +36,12 @@ is 25,400,000 − 1,944,000 = 23,456,000, inside that file, so nothing could go 
 
 ![frontier: block processing time worst at W](frontier_bpt_worst.png)
 
+![frontier: block processing time p50 at W2](frontier_bpt_p50_w2.png)
+
+![frontier: block processing time p99 at W2](frontier_bpt_p99_w2.png)
+
+![frontier: block processing time worst at W2](frontier_bpt_worst_w2.png)
+
 
 ![trends](trends.png)
 
@@ -60,7 +66,7 @@ is 25,400,000 − 1,944,000 = 23,456,000, inside that file, so nothing could go 
 | 13 | [4mo/1](cells/4mo_m1/) | 1 | 127.7 / 122.8 / 33.9 / 19.8 | 68.0 | 216 / 1,930 / 7,541 | 19.0 / 45.8 / 65.4 | 468.1 | 239.3 | 696 | 146,838 / 745 | 6 (4.2) | 4 | 1.24 | 0 / 0 / 0 / 64.0 |
 | 14 | [3mo/4](cells/3mo_m4/) | 4 | 113.1 / 108.5 / 26.4 / 13.9 | 59.4 | 242 / 2,407 / 7,832 | 18.8 / 44.2 / 49.8 | 238.9 | 248.2 | 132 | 32,020 / 669 | 1 (1.7) | 2 | 1.42 | 0 / 0 / 0 / 64.0 |
 | 15 | [4mo/128](cells/4mo_m128/) | 128 | 132.3 / 126.9 / 35.3 / 21.3 | 70.3 | 209 / 1,780 / 5,194 | 18.9 / 44.5 / 51.8 | 109.9 | 236.8 | 7 | 4,353 / 556 | 0 (0) | 0 | 1.20 | 0 / 0 / 0 / 64.0 |
-| 21 | 6mo@W2 | 32 | running | | | | | | | | | | | |
+| 21 | [6mo@W2/32](cells/6mo_m32_w2/) | 32 | 148.8 / 144.0 / 61.3 / 41.0 | 89.3 | 198 / 788 / 1,445 | 18.5 / 42.7 / 49.2 | 258.5 | 261.6 | 36 | 5,504 / 481 | 0 (0) | 0 | 0.94 | 0 / 0 / 0 / 64.0 |
 | 22 | 9mo@W2 | 32 | pending | | | | | | | | | | | |
 | 23 | 9mo@W2 | 64 | pending | | | | | | | | | | | |
 | 24 | 9mo@W2 | 128 | pending | | | | | | | | | | | |
