@@ -1,0 +1,8 @@
+2026-12-25T03:27:03Z template tv2_tpl_6mo_h4: mirror /erigon-data/tv2_1s_base
+2026-12-25T03:28:48Z boundary block 24104000 min_txnum 3202824139 step 8199
+2026-12-25T03:28:57Z cold files staged on SSD: 8 (below step 8199) in 114 s
+2026-12-25T03:28:57Z tiered seg retire (cold merges on SSD in /erigon-data/tv2_tpl_6mo_h4_coldstage)
+2026-12-25T04:16:45Z cold files moved to HDD: 4 files, 185621608975 bytes, in 2982 s
+2026-12-25T04:17:37Z template done in 3034 s
+2026-12-25T04:17:37Z run tv2_mx_6mo_m4: mirror tv2_tpl_6mo_h4
+2026-12-25T04:18:06Z run tv2_mx_6mo_m4 ready in 29 s: 4 cold files, 185621608975 bytes; precheck /erigon-data/tv2_mx_6mo_m4/logs/precheck_prep_20261225T041802Z.txt
