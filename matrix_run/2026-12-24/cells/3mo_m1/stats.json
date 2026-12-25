@@ -1,0 +1,49 @@
+{
+ "run": "mx_3mo_m1_w25400000_2026-12-24",
+ "L": "3mo",
+ "lookback_blocks": 648000,
+ "M": 1,
+ "rc": 0,
+ "datadir": "/erigon-data/tv2_mx_3mo_m1",
+ "W": 25400000,
+ "root_errors": 0,
+ "bpt_blocks": 10000,
+ "bpt_p50_ms": 246.8,
+ "bpt_p90_ms": 867.0,
+ "bpt_p95_ms": 1341.6,
+ "bpt_p99_ms": 2470.3,
+ "bpt_worst_ms": 8142.0,
+ "last_block": 25410000,
+ "memory_max": 68719476736,
+ "memory_peak_gb": 64.0,
+ "oom_kill": 0,
+ "hot_files": 526,
+ "layout_after": {
+  "SSD": [
+   526,
+   343728789464
+  ],
+  "HDD": [
+   5,
+   249666061606
+  ]
+ },
+ "mgas_s_per_block": 110.94883475644492,
+ "mgas_s_p50": 107.096119133574,
+ "mgas_s_p5": 25.908866995073893,
+ "mgas_s_p1": 13.441803278688525,
+ "wall_mgas_s": 58.30272095234807,
+ "commit_p50_ms": 19.0,
+ "commit_p95_ms": 45.0,
+ "commit_p99_ms": 57.4,
+ "ssd_commit_gb": 343.73,
+ "hdd_commit_gb": 249.67,
+ "ssd_probes_per_block": 124756.6697339468,
+ "hdd_probes_per_block": 929.7175435087019,
+ "hdd_probe_share": 0.007398067079863815,
+ "cold_merges": 4,
+ "blocks": 9998.0,
+ "duration_s": 5205,
+ "demotions": 7,
+ "demoted_gb": 4.83
+}
