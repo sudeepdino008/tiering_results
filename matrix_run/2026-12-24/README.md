@@ -1,6 +1,6 @@
 # Matrix run: lookback × SSD merge limit (stage 17)
 
-Updated 2026-12-26T01:34:48Z. 18/21 cells done, running 9mo@W2/128.
+Updated 2026-12-26T03:26:41Z. 19/21 cells done.
 
 Each cell: 10,000 chaintip blocks 25,400,001..25,410,000 from W = 25,400,000, demotion on, offline BALs, state cache on,
 `--tiering.cold-io-max-mbps=50`, erigon 3e2c0e3c5d (gate FILES_BLOCKING_ASYNC_IO=true, TRIE_BAL_WARMUPERS=64, BAL_BATCH_PREFETCH=false, KV_READ_METRICS=false), 64 GiB memory scope (page cache included), page caches dropped before the start.
@@ -69,7 +69,7 @@ is 25,400,000 − 1,944,000 = 23,456,000, inside that file, so nothing could go 
 | 21 | [6mo@W2/32](cells/6mo_m32_w2/) | 32 | 148.8 / 144.0 / 61.3 / 41.0 | 89.3 | 198 / 788 / 1,445 | 18.5 / 42.7 / 49.2 | 258.5 | 261.6 | 36 | 5,504 / 481 | 0 (0) | 0 | 0.94 | 0 / 0 / 0 / 64.0 |
 | 22 | [9mo@W2/32](cells/9mo_m32_w2/) | 32 | 193.9 / 188.7 / 86.0 / 56.5 | 106.6 | 151 / 543 / 1,498 | 18.5 / 42.7 / 49.1 | 396.7 | 196.3 | 52 | 6,258 / 159 | 0 (0) | 0 | 0.79 | 0 / 0 / 0 / 64.0 |
 | 23 | [9mo@W2/64](cells/9mo_m64_w2/) | 64 | 193.7 / 187.5 / 86.2 / 55.4 | 106.8 | 152 / 537 / 1,672 | 18.4 / 42.4 / 49.1 | 315.4 | 196.3 | 28 | 4,089 / 159 | 0 (0) | 0 | 0.79 | 0 / 0 / 0 / 64.0 |
-| 24 | 9mo@W2 | 128 | running | | | | | | | | | | | |
+| 24 | [9mo@W2/128](cells/9mo_m128_w2/) | 128 | 193.8 / 188.1 / 85.5 / 55.6 | 106.8 | 152 / 541 / 1,750 | 18.5 / 42.7 / 49.3 | 253.8 | 196.3 | 17 | 3,150 / 159 | 0 (0) | 0 | 0.79 | 0 / 0 / 0 / 64.0 |
 | 25 | 9mo@W2 | 1 | pending | | | | | | | | | | | |
 | 26 | 9mo@W2 | 4 | pending | | | | | | | | | | | |
 

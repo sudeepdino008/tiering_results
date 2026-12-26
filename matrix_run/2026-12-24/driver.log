@@ -62,3 +62,6 @@
 2026-12-25T23:36:40Z cell 9mo/64_w2: prepare (est new 384 GB, free 1007 GB)
 2026-12-26T00:45:00Z cell 9mo/64_w2: prepared in 4100 s; run mx_9mo_m64_w26130000_2026-12-24
 2026-12-26T01:34:16Z cell 9mo/64_w2: rc=0 in 117 min; "mgas_s_per_block": 193.66484005240255
+2026-12-26T01:34:50Z cell 9mo/128_w2: prepare (est new 330 GB, free 1007 GB)
+2026-12-26T02:37:10Z cell 9mo/128_w2: prepared in 3740 s; run mx_9mo_m128_w26130000_2026-12-24
+2026-12-26T03:26:23Z cell 9mo/128_w2: rc=0 in 111 min; "mgas_s_per_block": 193.8193652742894
